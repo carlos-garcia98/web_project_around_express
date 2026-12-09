@@ -1,9 +1,12 @@
 import express from "express";
 import router from "./routes/index.js";
 import { routeNotFound } from "./middleware/routeNotFound.js";
+import mongoose from "mongoose";
 
 const app = express();
 const PORT = 3000;
+
+mongoose.connect("mongodb://127.0.0.1:27017/aroundb");
 
 app.use(express.json());
 app.use(express.urlencoded({extended: true}));
