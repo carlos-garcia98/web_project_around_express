@@ -1,49 +1,60 @@
-import type { RequestHandler } from "express";
-import fs from "node:fs/promises";
-import path from "node:path";
+import type { Request, Response } from "express";
+import mongoose from "mongoose";
+import User from "../models/user.js";
 
-interface UsersData {
-  name: string;
-  about: string;
-  avatar: string;
-  _id: string;
-}
-
-const usersPath = path.join(import.meta.dirname, "../../data/users.json");
-
-const getUsers: RequestHandler = async (req, res) => {
+const getUsers = async (req: Request, res: Response) => {
   try {
-    const data = await fs.readFile(usersPath, "utf8");
-    res.json(JSON.parse(data));
+    const data = await User.find({});
+    return res.send(data);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       "message": "An error has occurred on the server"
     });
   }
 }
 
-const getUserById: RequestHandler = async (req, res) => {
+const getUserById = async (req: Request, res: Response) => {
   try {
-    const data = await fs.readFile(usersPath, "utf8");
+    const { id } = req.params;
 
-    const users: UsersData[] = JSON.parse(data);
-    const user = users.find((user) => req.params.userId === user._id);
-
-    if (!user) {
-      return res.status(404).json({
-        "message": "User ID not found"
-      });
+    if (!mongoose.Types.ObjectId.isValid(String(id))) {
+      return res.status(400).send({message: "Invalid ID"});
     }
 
-    res.json(user);
+    const data = await User.findById(id);
 
+    if (!data) {
+      return res.status(404).send({message: "User ID not found"})
+    }
+
+    return res.send(data);
   } catch (error) {
     console.error(error);
+
     res.status(500).json({
       "message": "An error has occurred on the server"
     });
   }
 }
 
-export { getUsers, getUserById };
+const createUser = async (req: Request, res: Response) => {
+  try {
+    const user = await User.create({
+      name: req.body.name,
+      about: req.body.about,
+      avatar: req.body.avatar
+    });
+
+    return res.status(201).send(user);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      "message": "An error has occurred on the server"
+    });
+  }
+}
+
+export { getUsers, getUserById, createUser };
