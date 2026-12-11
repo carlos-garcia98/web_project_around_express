@@ -12,6 +12,14 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 app.use(express.static("public"));
 
+app.use((req, res, next) => {
+  req.user = {
+    _id: "6b1a005e367ebb6f0abe5f49"
+  };
+
+  next();
+})
+
 app.use(router);
 
 app.use(routeNotFound);
