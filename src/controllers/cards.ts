@@ -20,13 +20,18 @@ const getCards = async (req: Request, res: Response) => {
 }
 
 const createCard = async (req: Request, res: Response) => {
-  const card = Card.create({
+  const card = await Card.create({
     name: req.body.name,
     link: req.body.link,
     owner: new mongoose.Types.ObjectId(req.user?._id)
   });
 
-  return res.send(card);
+  const userId = req.user?._id;
+
+  return res.send({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId)
+  });
 }
 
 const deleteCard = async (req: Request, res: Response) => {
