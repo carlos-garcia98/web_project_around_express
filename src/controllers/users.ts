@@ -2,37 +2,37 @@ import type { Request, Response } from "express";
 import User from "../models/user.js";
 
 const getUsers = async (req: Request, res: Response) => {
-  const data = await User.find({});
+  const users = await User.find({});
 
-  if (!data) {
+  if (!users) {
     throw Object.assign(new Error("No users were found"), { statusCode: 404 });
   }
 
-  return res.send(data);
+  return res.send(users);
 }
 
 const getCurrentUser = async (req: Request, res: Response) => {
   const currentUser = req.user?._id;
 
-  const data = await User.findById(currentUser);
+  const user = await User.findById(currentUser);
 
-  if (!data) {
+  if (!user) {
     throw Object.assign(new Error("A user with that ID has not been found"), { statusCode: 404 });
   }
 
-  return res.send(data);
+  return res.send(user);
 }
 
 const getUserById = async (req: Request, res: Response) => {
   const { id } = req.params;
 
-  const data = await User.findById(id);
+  const user = await User.findById(id);
 
-  if (!data) {
+  if (!user) {
     throw Object.assign(new Error("A user with that ID has not been found"), { statusCode: 404 });
   }
 
-  return res.send(data);
+  return res.send(user);
 }
 
 const createUser = async (req: Request, res: Response) => {

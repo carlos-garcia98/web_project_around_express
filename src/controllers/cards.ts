@@ -4,13 +4,19 @@ import Card from "../models/card.js";
 
 
 const getCards = async (req: Request, res: Response) => {
-  const data = await Card.find({});
+  const cards = await Card.find({});
+  const userId = req.user?._id;
 
-  if (!data) {
+  if (!cards) {
     throw Object.assign(new Error("No cards were found"), { statusCode: 404 });
   }
 
-  return res.send(data);
+  const cardsWithIsLiked = cards.map((card) => ({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId)
+  }));
+
+  return res.send(cardsWithIsLiked);
 }
 
 const createCard = async (req: Request, res: Response) => {
@@ -23,4 +29,42 @@ const createCard = async (req: Request, res: Response) => {
   return res.send(card);
 }
 
-export { getCards, createCard };
+const likeCard = async (req: Request, res: Response) => {
+  const card = await Card.findByIdAndUpdate(
+    req.params.id,
+    { $addToSet: { likes: req.user?._id } },
+    { new: true }
+  );
+
+  if (!card) {
+    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+  }
+
+  const userId = req.user?._id;
+
+  return res.send({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId)
+  });
+}
+
+const dislikeCard = async (req: Request, res: Response) => {
+  const card = await Card.findByIdAndUpdate(
+    req.params.id,
+    { $pull: { likes: req.user?._id }},
+    { new: true }
+  );
+
+  if (!card) {
+    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+  }
+
+  const userId = req.user?._id;
+
+  return res.send({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId)
+  });
+}
+
+export { getCards, createCard, likeCard, dislikeCard };
