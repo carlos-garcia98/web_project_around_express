@@ -45,6 +45,21 @@ const createUser = async (req: Request, res: Response) => {
   return res.status(201).send(user);
 }
 
+const updateUser = async (req: Request, res: Response) => {
+  const currentUser = req.user?._id;
+
+  const user = await User.findByIdAndUpdate(
+    currentUser,
+    {
+      name: req.body.name,
+      about: req.body.about
+    },
+    { new: true, runValidators: true }
+  );
+
+  return res.send(user);
+}
+
 const updateUserAvatar = async (req: Request, res: Response) => {
   const currentUser = req.user?._id;
 
@@ -57,4 +72,4 @@ const updateUserAvatar = async (req: Request, res: Response) => {
   return res.send(user);
 }
 
-export { getUsers, getUserById, createUser, getCurrentUser, updateUserAvatar };
+export { getUsers, getUserById, createUser, getCurrentUser, updateUser, updateUserAvatar };
