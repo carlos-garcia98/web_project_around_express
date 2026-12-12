@@ -11,6 +11,18 @@ const getUsers = async (req: Request, res: Response) => {
   return res.send(data);
 }
 
+const getCurrentUser = async (req: Request, res: Response) => {
+  const currentUser = req.user?._id;
+
+  const data = await User.findById(currentUser);
+
+  if (!data) {
+    throw Object.assign(new Error("A user with that ID has not been found"), { statusCode: 404 });
+  }
+
+  return res.send(data);
+}
+
 const getUserById = async (req: Request, res: Response) => {
   const { id } = req.params;
 
@@ -33,4 +45,4 @@ const createUser = async (req: Request, res: Response) => {
   return res.status(201).send(user);
 }
 
-export { getUsers, getUserById, createUser };
+export { getUsers, getUserById, createUser, getCurrentUser };
