@@ -1,6 +1,7 @@
 import express from "express";
 import router from "./routes/index.js";
 import { routeNotFound } from "./middleware/routeNotFound.js";
+import { errorHandler } from "./middleware/error-handler.js";
 import mongoose from "mongoose";
 
 const app = express();
@@ -23,5 +24,6 @@ app.use((req, res, next) => {
 app.use(router);
 
 app.use(routeNotFound);
+app.use(errorHandler);
 
 app.listen(PORT, () => {});
