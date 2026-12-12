@@ -57,6 +57,10 @@ const updateUser = async (req: Request, res: Response) => {
     { new: true, runValidators: true }
   );
 
+  if (!user) {
+    throw Object.assign(new Error("No se encontró un usuario con ese ID."), { statusCode: 404 });
+  }
+
   return res.send(user);
 }
 
@@ -68,6 +72,10 @@ const updateUserAvatar = async (req: Request, res: Response) => {
     { avatar: req.body.avatar },
     { new: true, runValidators: true }
   );
+
+  if (!user) {
+    throw Object.assign(new Error("No se encontró un usuario con ese ID."), { statusCode: 404 });
+  }
 
   return res.send(user);
 }

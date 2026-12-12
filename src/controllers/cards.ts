@@ -43,7 +43,12 @@ const deleteCard = async (req: Request, res: Response) => {
     throw Object.assign(new Error("No se encontró una tarjeta con ese ID."), { statusCode: 404 });
   }
 
-  return res.send(card);
+  const userId = req.user?._id;
+
+  return res.send({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId)
+  });
 }
 
 const likeCard = async (req: Request, res: Response) => {
