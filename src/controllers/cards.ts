@@ -29,6 +29,18 @@ const createCard = async (req: Request, res: Response) => {
   return res.send(card);
 }
 
+const deleteCard = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  const card = await Card.findByIdAndDelete(id);
+
+  if (!card) {
+    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+  }
+
+  return res.send(card);
+}
+
 const likeCard = async (req: Request, res: Response) => {
   const card = await Card.findByIdAndUpdate(
     req.params.id,
@@ -67,4 +79,4 @@ const dislikeCard = async (req: Request, res: Response) => {
   });
 }
 
-export { getCards, createCard, likeCard, dislikeCard };
+export { getCards, createCard, deleteCard, likeCard, dislikeCard };
