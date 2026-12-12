@@ -8,7 +8,7 @@ const getCards = async (req: Request, res: Response) => {
   const userId = req.user?._id;
 
   if (!cards) {
-    throw Object.assign(new Error("No cards were found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontraron tarjetas."), { statusCode: 404 });
   }
 
   const cardsWithIsLiked = cards.map((card) => ({
@@ -40,7 +40,7 @@ const deleteCard = async (req: Request, res: Response) => {
   const card = await Card.findByIdAndDelete(id);
 
   if (!card) {
-    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontró una tarjeta con ese ID."), { statusCode: 404 });
   }
 
   return res.send(card);
@@ -54,7 +54,7 @@ const likeCard = async (req: Request, res: Response) => {
   );
 
   if (!card) {
-    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontró una tarjeta con ese ID."), { statusCode: 404 });
   }
 
   const userId = req.user?._id;
@@ -73,7 +73,7 @@ const dislikeCard = async (req: Request, res: Response) => {
   );
 
   if (!card) {
-    throw Object.assign(new Error("No card with that ID was found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontró una tarjeta con ese ID."), { statusCode: 404 });
   }
 
   const userId = req.user?._id;

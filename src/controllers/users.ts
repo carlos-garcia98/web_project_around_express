@@ -5,7 +5,7 @@ const getUsers = async (req: Request, res: Response) => {
   const users = await User.find({});
 
   if (!users) {
-    throw Object.assign(new Error("No users were found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontraron usuarios."), { statusCode: 404 });
   }
 
   return res.send(users);
@@ -17,7 +17,7 @@ const getCurrentUser = async (req: Request, res: Response) => {
   const user = await User.findById(currentUser);
 
   if (!user) {
-    throw Object.assign(new Error("A user with that ID has not been found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontró un usuario con ese ID."), { statusCode: 404 });
   }
 
   return res.send(user);
@@ -29,7 +29,7 @@ const getUserById = async (req: Request, res: Response) => {
   const user = await User.findById(id);
 
   if (!user) {
-    throw Object.assign(new Error("A user with that ID has not been found"), { statusCode: 404 });
+    throw Object.assign(new Error("No se encontró un usuario con ese ID."), { statusCode: 404 });
   }
 
   return res.send(user);
