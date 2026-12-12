@@ -1,45 +1,41 @@
-# Tripleten web_project_around_express
-
 # Around the U.S. — Express API
 
-## Project Description
+A RESTful API for managing users and photo cards, built with **Node.js, Express, TypeScript, MongoDB, and Mongoose** as part of the TripleTen Software Development program.
 
-This project is a RESTful API built with **Node.js, Express, TypeScript, MongoDB, and Mongoose** as part of the TripleTen Software Development program.
-
-The API provides endpoints to manage users and photo cards. It uses MongoDB for data persistence and Mongoose schemas to define data structure and validation. The codebase is organized into routes, controllers, models, and middleware to keep responsibilities separated and the application maintainable.
+The API stores data in MongoDB and provides endpoints to create, retrieve, update, and delete users and cards. It also supports liking and unliking cards. Mongoose schemas validate the data, while controllers, routes, and middleware keep the application organized.
 
 ## Features
 
-- **Users API:** Retrieve all users, get a user by ID, and retrieve the current user.
-- **User management:** Create users and update the current user's profile information or avatar.
-- **Cards API:** Retrieve all cards and create new cards.
-- **Likes:** Like and remove likes from cards.
-- **Data validation:** Use Mongoose schemas to validate user and card data.
-- **Error handling:** Handle missing routes and centralize application errors.
-- **Static file serving:** Serve static files from the `public` directory.
-- **TypeScript:** Use static typing to improve code reliability and maintainability.
+- **Users:** Retrieve all users, retrieve the current user, or find a user by ID.
+- **User management:** Create users and update the current user's profile or avatar.
+- **Cards:** Retrieve all cards, create cards, and delete cards.
+- **Likes:** Like and unlike cards.
+- **Like status:** Card responses include an `isLiked` boolean indicating whether the current user has liked the card.
+- **Data validation:** Mongoose validates user and card fields, including avatar and image URLs.
+- **Error handling:** Centralized error middleware handles validation errors, invalid IDs, missing resources, and unknown routes.
+- **TypeScript:** Static typing is used throughout the application.
 
-## Technologies Used
+## Technologies
 
 - Node.js
-- Express.js
+- Express
 - TypeScript
 - MongoDB
 - Mongoose
-- JavaScript (ES Modules)
+- ES Modules
+- TSX
 - ESLint
 - Prettier
-- TSX
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+Install the following before running the project:
 
 - [Node.js](https://nodejs.org/)
-- [MongoDB Community Server](https://www.mongodb.com/try/download/community)
 - npm (included with Node.js)
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community)
 
 ### Installation
 
@@ -49,75 +45,59 @@ Make sure you have the following installed:
    git clone https://github.com/carlos-garcia98/web_project_around_express.git
    ```
 
-2. Navigate to the project directory:
+2. Move into the project directory:
 
    ```bash
    cd web_project_around_express
    ```
 
-3. Install dependencies:
+3. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-4. Make sure MongoDB is running locally. The application connects to:
+4. Start MongoDB locally. The application connects to the `aroundb` database using:
 
    ```
    mongodb://127.0.0.1:27017/aroundb
    ```
 
-### Running the Application
+## Available Scripts
 
-Start the development server with:
-
-```bash
-npm run dev
-```
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Starts the development server with TSX watch mode. |
+| `npm run build` | Compiles the TypeScript source files into the `dist/` directory. |
+| `npm start` | Starts the compiled application from `dist/app.js`. |
+| `npm run lint` | Runs ESLint on the `src/` directory. |
 
 The server listens on port **3000**.
 
-To compile the TypeScript source code:
-
-```bash
-npm run build
-```
-
-To start the compiled application:
-
-```bash
-npm start
-```
-
-To run ESLint:
-
-```bash
-npm run lint
-```
-
 ## API Endpoints
 
-All endpoints are served from the local server at `http://localhost:3000`.
+Base URL: `http://localhost:3000`
 
 ### Users
 
 | Method | Endpoint | Description |
-| ------ | -------- | ----------- |
-| GET | `/users` | Retrieve all users. |
-| GET | `/users/me` | Retrieve the current user. |
-| GET | `/users/:id` | Retrieve a specific user by ID. |
-| POST | `/users` | Create a new user. |
-| PATCH | `/users/me` | Update the current user's name and about information. |
-| PATCH | `/users/me/avatar` | Update the current user's avatar URL. |
+| --- | --- | --- |
+| GET | `/users` | Retrieves all users. |
+| GET | `/users/me` | Retrieves the current user. |
+| GET | `/users/:id` | Retrieves a user by ID. |
+| POST | `/users` | Creates a user. |
+| PATCH | `/users/me` | Updates the current user's name and about fields. |
+| PATCH | `/users/me/avatar` | Updates the current user's avatar. |
 
 ### Cards
 
 | Method | Endpoint | Description |
-| ------ | -------- | ----------- |
-| GET | `/cards` | Retrieve all cards. |
-| POST | `/cards` | Create a new card. |
-| PUT | `/cards/:id/likes` | Like a card. |
-| DELETE | `/cards/:id/likes` | Remove a like from a card. |
+| --- | --- | --- |
+| GET | `/cards` | Retrieves all cards. |
+| POST | `/cards` | Creates a card. |
+| DELETE | `/cards/:id` | Deletes a card by ID. |
+| PUT | `/cards/:id/likes` | Adds a like to a card. |
+| DELETE | `/cards/:id/likes` | Removes the current user's like from a card. |
 
 ### Request Body Examples
 
@@ -157,32 +137,64 @@ Update the current user's avatar (`PATCH /users/me/avatar`):
 }
 ```
 
+## Data Models and Validation
+
+### User
+
+- `name`: required string, 2–30 characters.
+- `about`: required string, 2–30 characters.
+- `avatar`: required string containing a URL.
+
+### Card
+
+- `name`: required string, 2–30 characters.
+- `link`: required string containing an image URL.
+- `owner`: required ObjectId referencing a user.
+- `likes`: array of user ObjectIds; empty by default.
+- `createdAt`: creation date, generated with `Date.now` by default.
+
+The `avatar` and `link` fields are validated using regular expressions.
+
 ## Error Handling
 
-The API returns JSON error responses. Common status codes include:
+The API returns JSON error responses with a `message` property.
 
-- **400 Bad Request:** Invalid data or an invalid resource ID.
-- **404 Not Found:** The requested user, card, or route does not exist.
-- **500 Internal Server Error:** An unexpected server-side error occurred.
+| Status | Description |
+| --- | --- |
+| 400 | Invalid request data or an invalid resource ID. |
+| 404 | The requested user, card, or route does not exist. |
+| 500 | Unexpected server error. |
+
+## Authentication Note
+
+This project uses the temporary authorization middleware required for the project: it assigns a fixed user ID to `req.user` on every request. This is a development-stage mechanism, not a production authentication system.
 
 ## Project Structure
 
 ```
-src/
-├── app.ts
-├── controllers/
-│   ├── cards.ts
-│   └── users.ts
-├── middleware/
-│   ├── error-handler.ts
-│   └── routeNotFound.ts
-├── models/
-│   ├── card.ts
-│   └── user.ts
-├── routes/
-│   ├── cards.ts
-│   ├── index.ts
-│   └── users.ts
-└── types/
-    └── express/
+web_project_around_express/
+├── src/
+│   ├── controllers/
+│   │   ├── cards.ts
+│   │   └── users.ts
+│   ├── middleware/
+│   │   ├── error-handler.ts
+│   │   └── routeNotFound.ts
+│   ├── models/
+│   │   ├── card.ts
+│   │   └── user.ts
+│   ├── routes/
+│   │   ├── cards.ts
+│   │   ├── index.ts
+│   │   └── users.ts
+│   ├── types/
+│   │   └── express/
+│   │       └── index.d.ts
+│   └── app.ts
+├── .editorconfig
+├── .gitignore
+├── eslint.config.js
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
